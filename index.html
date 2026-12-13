@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特斯拉猜拳指方向</title>
+<meta name="description" content="在特斯拉車機瀏覽器玩的猜拳＋指方向遊戲：用車內攝影機辨識手勢與轉頭。所有辨識都在本機執行，不錄影、不上傳。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✌️</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div id="title">✌️ 特斯拉猜拳指方向</div>
+  <div id="scoreboard" aria-live="polite">
+    <span class="score-name">你</span>
+    <span id="score-player" class="score-num">0</span>
+    <span class="score-sep">：</span>
+    <span id="score-computer" class="score-num">0</span>
+    <span class="score-name">特斯拉</span>
+    <span id="score-target">先得 5 分獲勝</span>
+  </div>
+  <div id="top-buttons">
+    <button id="btn-mute" class="small-btn" type="button">🔊 語音開</button>
+    <button id="btn-manual-toggle" class="small-btn" type="button">🖱️ 手動測試</button>
+  </div>
+</header>
+
+<main id="stage">
+  <section id="arena">
+    <div id="phase-label">準備開始</div>
+    <div id="character-wrap">
+      <div id="character" aria-hidden="true">🤖</div>
+      <div id="character-arrow" aria-hidden="true"></div>
+    </div>
+    <div id="countdown" aria-live="assertive"></div>
+    <div id="message" aria-live="polite">坐在駕駛座，對著車內鏡頭玩猜拳＋指方向。</div>
+
+    <div id="start-panel">
+      <button id="btn-start-camera" class="big-btn primary" type="button">📷 開啟鏡頭開始遊戲</button>
+      <button id="btn-start-manual" class="big-btn" type="button">🖱️ 手動測試模式（不用鏡頭）</button>
+      <p class="hint">請在車輛停放狀態下遊玩。辨識全部在本機瀏覽器執行，不錄影、不上傳。</p>
+    </div>
+
+    <div id="error-panel" hidden>
+      <div id="error-text"></div>
+      <button id="btn-retry-camera" class="big-btn primary" type="button">🔄 重試開啟鏡頭</button>
+      <button id="btn-error-manual" class="big-btn" type="button">🖱️ 改用手動測試模式</button>
+    </div>
+
+    <div id="gameover-panel" hidden>
+      <div id="gameover-text"></div>
+      <button id="btn-again" class="big-btn primary" type="button">🔁 再玩一次</button>
+    </div>
+
+    <div id="manual-panel" hidden>
+      <div class="manual-group" id="manual-gestures">
+        <span class="manual-title">出拳</span>
+        <button type="button" data-manual-gesture="rock">✊ 石頭</button>
+        <button type="button" data-manual-gesture="scissors">✌️ 剪刀</button>
+        <button type="button" data-manual-gesture="paper">🖐️ 布</button>
+      </div>
+      <div class="manual-group" id="manual-directions">
+        <span class="manual-title">方向</span>
+        <button type="button" data-manual-direction="up">⬆️ 上</button>
+        <button type="button" data-manual-direction="down">⬇️ 下</button>
+        <button type="button" data-manual-direction="left">⬅️ 左</button>
+        <button type="button" data-manual-direction="right">➡️ 右</button>
+      </div>
+      <div id="manual-selected">尚未選擇（倒數結束前點選即可）</div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div id="preview-wrap">
+      <video id="preview" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="preview-label">鏡頭預覽（鏡像）</div>
+      <div id="detector-status">鏡頭尚未開啟</div>
+    </div>
+    <div id="live-readout">
+      <div>✋ 手勢：<b id="live-gesture">—</b></div>
+      <div>👉 指方向：<b id="live-point">—</b></div>
+      <div>🙂 轉頭：<b id="live-head">—</b></div>
+    </div>
+    <div id="debug-panel" hidden>
+      <div class="debug-title">🛠️ Debug（?debug=1）</div>
+      <pre id="debug-text">等待辨識…</pre>
+      <label>轉頭左右門檻 <span id="yaw-threshold-val"></span>
+        <input id="yaw-threshold" type="range" min="0.04" max="0.25" step="0.01">
+      </label>
+      <label>轉頭上下門檻 <span id="pitch-threshold-val"></span>
+        <input id="pitch-threshold" type="range" min="0.04" max="0.25" step="0.01">
+      </label>
+      <button id="btn-calibrate" class="small-btn" type="button">🎯 以目前正臉校正</button>
+      <div id="calibrate-note"></div>
+    </div>
+  </aside>
+</main>
+
+<footer id="footer">
+  玩法：猜拳贏的人指方向、輸的人轉頭閃躲，方向相同指的人得 1 分。先得 5 分獲勝。
+  車機的出拳與方向在倒數開始前就已隨機決定，不會偷看你的手勢。
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
